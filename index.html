@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kids Dictation (A–J & 1–10)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --border: #e2e8f0;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #eef4ff 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      width: 100%;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .badge.num {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .prompt {
+      font-size: clamp(4.2rem, 19vw, 7.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-align: center;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .prompt.pop {
+      transform: scale(0.92);
+      opacity: 0.4;
+    }
+
+    .sub-label {
+      margin-top: 12px;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+
+    .hidden-mask {
+      font-size: 2.2rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-next {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.2rem;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-next:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .history-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 14px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 30px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .chip:first-child {
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .link-btn {
+      border: 0;
+      background: none;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="modes" role="tablist" aria-label="Dictation mode">
+      <button class="mode-btn active" data-mode="all">All (A–J & 1–10)</button>
+      <button class="mode-btn" data-mode="letters">Letters (A–J)</button>
+      <button class="mode-btn" data-mode="numbers">Numbers (1–10)</button>
+    </div>
+
+    <div class="meta-row">
+      <span id="progress-text">0 / 20</span>
+      <span id="hint-text">Tap card for next</span>
+    </div>
+
+    <section class="stage" id="stage" aria-live="polite">
+      <span class="badge" id="badge">READY</span>
+      <div class="prompt" id="prompt">Tap Start</div>
+      <div class="sub-label" id="sub-label">Big A small a – Big J small j & 1–10</div>
+    </section>
+
+    <div class="controls">
+      <button class="btn btn-next" id="next-btn">Next Random</button>
+      <button class="btn btn-secondary" id="speak-btn" type="button">🔊 Speak</button>
+      <button class="btn btn-secondary" id="hide-btn" type="button">👁 Hide</button>
+    </div>
+
+    <section class="history-box">
+      <div class="history-head">
+        <span>Asked history</span>
+        <button class="link-btn" id="reset-btn" type="button">Reset</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].map((ch) => ({
+      type: "letter",
+      display: `${ch} ${ch.toLowerCase()}`,
+      label: `Big ${ch} / small ${ch.toLowerCase()}`,
+      speak: ch
+    }));
+
+    const NUMBERS = Array.from({ length: 10 }, (_, i) => {
+      const n = String(i + 1);
+      return {
+        type: "number",
+        display: n,
+        label: `Number ${n}`,
+        speak: n
+      };
+    });
+
+    let mode = "all";
+    let deck = [];
+    let current = null;
+    let history = [];
+    let totalCount = 0;
+    let isHidden = false;
+
+    const stageEl = document.getElementById("stage");
+    const badgeEl = document.getElementById("badge");
+    const promptEl = document.getElementById("prompt");
+    const subLabelEl = document.getElementById("sub-label");
+    const progressEl = document.getElementById("progress-text");
+    const nextBtn = document.getElementById("next-btn");
+    const speakBtn = document.getElementById("speak-btn");
+    const hideBtn = document.getElementById("hide-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const historyListEl = document.getElementById("history-list");
+
+    function getPool() {
+      if (mode === "letters") return [...LETTERS];
+      if (mode === "numbers") return [...NUMBERS];
+      return [...LETTERS, ...NUMBERS];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function refillDeck(avoidItem) {
+      let nextDeck = shuffle(getPool());
+      if (avoidItem && nextDeck.length > 1 && nextDeck[nextDeck.length - 1].display === avoidItem.display) {
+        const swapIdx = Math.floor(Math.random() * (nextDeck.length - 1));
+        [nextDeck[nextDeck.length - 1], nextDeck[swapIdx]] = [nextDeck[swapIdx], nextDeck[nextDeck.length - 1]];
+      }
+      deck = nextDeck;
+    }
+
+    function renderCurrent() {
+      const poolSize = getPool().length;
+      const askedInCycle = totalCount === 0 ? 0 : ((totalCount - 1) % poolSize) + 1;
+      progressEl.textContent = `${askedInCycle} / ${poolSize}`;
+
+      if (!current) {
+        badgeEl.textContent = "READY";
+        badgeEl.className = "badge";
+        promptEl.textContent = "Tap Next";
+        promptEl.classList.remove("hidden-mask");
+        subLabelEl.textContent = "Random dictation for Kids";
+        return;
+      }
+
+      badgeEl.textContent = current.type === "letter" ? "LETTER" : "NUMBER";
+      badgeEl.className = current.type === "number" ? "badge num" : "badge";
+
+      if (isHidden) {
+        promptEl.textContent = "• • •";
+        promptEl.classList.add("hidden-mask");
+        subLabelEl.textContent = "Tap Hide to reveal";
+      } else {
+        promptEl.textContent = current.display;
+        promptEl.classList.remove("hidden-mask");
+        subLabelEl.textContent = current.label;
+      }
+    }
+
+    function renderHistory() {
+      historyListEl.innerHTML = "";
+      history.slice(0, 18).forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = item.display;
+        historyListEl.appendChild(chip);
+      });
+    }
+
+    function nextItem() {
+      if (deck.length === 0) {
+        refillDeck(current);
+      }
+      current = deck.pop();
+      totalCount += 1;
+      history.unshift(current);
+
+      promptEl.classList.add("pop");
+      setTimeout(() => {
+        renderCurrent();
+        renderHistory();
+        promptEl.classList.remove("pop");
+      }, 110);
+    }
+
+    function speakCurrent() {
+      if (!current || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(current.speak);
+      utter.lang = "en-US";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function resetSession() {
+      current = null;
+      history = [];
+      totalCount = 0;
+      refillDeck(null);
+      renderCurrent();
+      renderHistory();
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        resetSession();
+        nextItem();
+      });
+    });
+
+    nextBtn.addEventListener("click", nextItem);
+    stageEl.addEventListener("click", nextItem);
+    speakBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakCurrent();
+    });
+    hideBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isHidden = !isHidden;
+      hideBtn.textContent = isHidden ? "👁 Show" : "👁 Hide";
+      renderCurrent();
+    });
+    resetBtn.addEventListener("click", resetSession);
+
+    refillDeck(null);
+    nextItem();
+  </script>
+</body>
+</html>
